@@ -433,27 +433,50 @@
   .involve-card.feature p{color:#ffd9dc}
   .involve-card.feature .btn{background:#fff;color:var(--red-dark)}
   .involve-card.feature .btn:hover{background:#ffe9ea}
-  .share-box{margin-top:16px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.22);border-radius:24px;padding:clamp(22px,4vw,34px);display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(20px,4vw,44px);align-items:center}
-  .share-box h3{margin:0;font-size:1.6rem;font-weight:900;line-height:1.2;color:#fff}
+  /* spread the word — two equal columns, one aligned button block */
+  .share-box{
+    margin-top:16px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.22);
+    border-radius:24px;padding:clamp(26px,4vw,44px);
+    display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,48px);align-items:stretch;
+  }
+  .share-copy{display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .share-box h3{margin:0;font-size:clamp(1.7rem,3vw,2.15rem);font-weight:900;line-height:1.15;letter-spacing:-.01em;color:#fff}
   .share-box h3 .serif{color:#7fd6a8}
-  .share-box p{margin:10px 0 0;color:#cfe2d6}
-  .share-msg{margin:0;background:#fff;border-radius:18px;padding:20px;box-shadow:0 16px 36px rgba(0,0,0,.3)}
-  .share-msg .serif{font-size:1.05rem;line-height:1.55;color:var(--green-deep)}
-  .share-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
-  .share-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-  .share-copied{display:none;font-weight:800;color:#7fd6a8}
-  .share-copied.show{display:inline}
+  .share-box p{margin:14px 0 0;color:#cfe2d6;font-size:1.02rem;line-height:1.65;max-width:34rem}
+  .share-msg{
+    position:relative;overflow:hidden;margin:0;background:#fff;border-radius:18px;
+    padding:clamp(26px,3vw,34px);box-shadow:0 16px 36px rgba(0,0,0,.3);
+    display:flex;align-items:center;min-width:0;
+  }
+  .share-msg::before{content:"";position:absolute;inset:0 0 auto 0;height:7px;background:linear-gradient(90deg,var(--green) 0 38%,#e8efe9 38% 62%,var(--red) 62% 100%)}
+  .share-msg .serif{font-size:1.08rem;line-height:1.65;color:var(--green-deep)}
+  /* copy spans the column; WhatsApp/Facebook split it evenly below */
+  .share-actions{display:grid;grid-template-columns:1fr;margin-top:26px}
+  .share-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .share-actions .btn,.share-links .btn{width:100%;min-height:54px;padding:13px 16px;white-space:nowrap}
+  .share-copied{
+    display:block;min-height:1.55em;margin-top:12px;text-align:center;
+    font-weight:800;color:#7fd6a8;opacity:0;transition:opacity .18s ease;
+  }
+  .share-copied.show{opacity:1}
+  @media (max-width:1080px){ .share-links{grid-template-columns:1fr} }
   @media (max-width:980px){ .involved-grid{grid-template-columns:repeat(2,1fr)} }
   @media (max-width:900px){
     .involved-head{grid-template-columns:1fr}
     .involved-photo{width:min(560px,100%)}
-    .share-box{grid-template-columns:1fr}
+    .share-box{grid-template-columns:1fr;gap:26px}
+    .share-copy{text-align:center;align-items:center}
+    .share-box p{margin-inline:auto}
+    .share-actions,.share-links{width:100%}
+    .share-links{grid-template-columns:1fr 1fr}
+    .share-msg{text-align:left}
   }
   @media (max-width:640px){
     .involved-grid{grid-template-columns:1fr;margin-top:40px}
     .involved-badge{left:10px;top:14px;font-size:.68rem;padding:8px 13px}
     .involved-portrait{width:88px;height:88px;right:12px;bottom:-20px}
-    .share-actions .btn,.share-links .btn{flex:1 1 100%}
+    .share-box{padding:24px 20px}
+    .share-links{grid-template-columns:1fr}
   }
 
   /* poster */
@@ -475,10 +498,12 @@
   .poster-stats span{display:block;margin-top:5px;font-size:.78rem;font-weight:700;color:#bfe3cf;line-height:1.3}
   .poster-link{margin:16px 0 0;font-weight:800;color:#7fd6a8;word-break:break-all;font-size:.92rem}
   .poster-copy p{color:var(--muted);font-size:1.03rem;margin:16px 0 0;max-width:36rem}
-  .poster-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .poster-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+  .poster-actions .btn{width:100%;min-height:54px;padding:13px 16px;white-space:nowrap}
   .poster-note{font-size:.9rem;color:var(--muted);margin:14px 0 0}
-  @media (max-width:900px){ .poster-grid{grid-template-columns:1fr} .poster-card{width:min(520px,100%);margin-inline:auto} }
-  @media (max-width:640px){ .poster-actions .btn{flex:1 1 100%} .poster-stats{flex-direction:column} .poster-stats div{display:flex;align-items:center;gap:12px} .poster-stats span{margin-top:0} }
+  @media (max-width:1020px){ .poster-actions{grid-template-columns:1fr} }
+  @media (max-width:900px){ .poster-grid{grid-template-columns:1fr} .poster-card{width:min(520px,100%);margin-inline:auto} .poster-actions{grid-template-columns:1fr 1fr} }
+  @media (max-width:640px){ .poster-actions{grid-template-columns:1fr} .poster-stats{flex-direction:column} .poster-stats div{display:flex;align-items:center;gap:12px} .poster-stats span{margin-top:0} }
 
   /* faq */
   .faq-list{margin-top:36px;border-top:1.5px solid var(--line)}
@@ -1278,14 +1303,13 @@
       </div>
 
       <div class="share-box reveal" id="share-message">
-        <div>
+        <div class="share-copy">
           <h3>Spread the word — <span class="serif">share it now</span></h3>
           <p>Most supporters will first hear about the manifesto from someone they
           trust. Copy this ready-made message and send it to your family, friends
           and ward groups on WhatsApp.</p>
           <div class="share-actions">
             <button type="button" class="btn btn-red" id="shareBtn">Copy WhatsApp message</button>
-            <span class="share-copied" id="shareCopied" role="status">✓ Copied — paste it into WhatsApp.</span>
           </div>
           <div class="share-links">
             <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=Assalamu%20alaikum.%20I%20am%20standing%20with%20Usman%20Adamu%20Ahmed%20%28Suphi%29%2C%20PDP%20Gubernatorial%20Candidate%2C%20Bauchi%20State%202027%20%E2%80%94%20The%20Bauchi%20We%20Deserve%3A%20agriculture%20and%20food%20security%2C%20security%20and%20peacebuilding%2C%20education%2C%20health%2C%20youth%20and%20women%20empowerment%2C%20and%20good%20governance%20across%20all%2020%20LGAs.%20Join%20us%3A%20https%3A%2F%2Fadamu-suphi-movement-portal.onrender.com%2F%20Together%2C%20we%20will%20make%20Bauchi%20greater.">
@@ -1297,6 +1321,7 @@
               Share on Facebook
             </a>
           </div>
+          <span class="share-copied" id="shareCopied" role="status">✓ Copied — paste it into WhatsApp.</span>
         </div>
         <blockquote class="share-msg">
           <span class="serif">“Assalamu alaikum. I am standing with Usman Adamu Ahmed
