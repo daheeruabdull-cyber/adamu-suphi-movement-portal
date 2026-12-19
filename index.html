@@ -683,7 +683,7 @@
     .admin-lga-name{font-size:.88rem}
     .admin-lga-count small{display:none}
   }
-  .admin-filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;margin-bottom:18px}
+  .admin-filters{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px;margin-bottom:18px}
   .admin-filters label{display:flex;flex-direction:column;gap:7px;font-size:.78rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
   .admin-filters input,.admin-filters select{height:50px;padding:0 14px;border-radius:12px;border:1.5px solid #cfdad1;background:#fff;color:var(--ink);font-size:.96rem;font-weight:600;letter-spacing:0;text-transform:none;width:100%}
   .admin-count{margin:0 0 12px;font-weight:800;color:var(--green-deep)}
@@ -693,11 +693,22 @@
   .admin-table td{padding:14px 16px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
   .admin-table tbody tr:nth-child(even){background:#f7faf7}
   .admin-role{display:inline-block;padding:5px 11px;border-radius:999px;background:var(--sand);color:var(--green-deep);font-weight:800;font-size:.82rem;white-space:nowrap}
+  .admin-phone{display:block;font-weight:700;margin-bottom:8px}
+  .admin-wa{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:999px;background:#1faa55;color:#fff;font-weight:800;font-size:.88rem;text-decoration:none;white-space:nowrap}
+  .admin-wa:hover{background:#178a44}
+  .admin-wa svg{width:16px;height:16px;flex:0 0 16px;fill:currentColor}
+  .admin-no-phone{color:var(--muted);font-weight:700}
+  .admin-status{height:44px;padding:0 34px 0 13px;border-radius:999px;border:1.5px solid #cfdad1;background:#fff;color:var(--ink);font-weight:800;font-size:.9rem;cursor:pointer;max-width:100%}
+  .admin-status[data-status="New"]{background:#fff4e5;border-color:#f0cf9a;color:#7a4a00}
+  .admin-status[data-status="Contacted"]{background:#e8f0fe;border-color:#b6ccf5;color:#174ea6}
+  .admin-status[data-status="Verified"]{background:#e7f5ec;border-color:#a9d8ba;color:var(--green-ink)}
+  .admin-status[disabled]{opacity:.6;cursor:wait}
   .admin-delete{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid #f3c2c6;background:#fff;color:var(--red-dark);font-weight:800;cursor:pointer}
   .admin-delete:hover{background:#fdecec}
   .admin-delete.confirm{background:var(--red);border-color:var(--red);color:#fff}
   .admin-empty{padding:36px 20px;text-align:center;color:var(--muted);font-weight:700}
-  @media (max-width:860px){ .admin-stats{grid-template-columns:repeat(2,1fr)} .admin-filters{grid-template-columns:1fr} }
+  @media (max-width:860px){ .admin-stats{grid-template-columns:repeat(2,1fr)} .admin-filters{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .admin-filters{grid-template-columns:1fr} }
   @media (max-width:720px){
     .admin-table thead{display:none}
     .admin-table,.admin-table tbody,.admin-table tr,.admin-table td{display:block;width:100%}
@@ -1855,6 +1866,14 @@
           <label>LGA
             <select id="adminLgaFilter"><option value="">All 20 LGAs</option></select>
           </label>
+          <label>Status
+            <select id="adminStatusFilter">
+              <option value="">All statuses</option>
+              <option>New</option>
+              <option>Contacted</option>
+              <option>Verified</option>
+            </select>
+          </label>
         </div>
         <p class="admin-count" id="adminCount" role="status"></p>
         <p class="admin-msg" id="adminDashMsg" role="alert"></p>
@@ -1863,7 +1882,8 @@
             <thead><tr>
               <th scope="col">Name</th><th scope="col">Phone / WhatsApp</th>
               <th scope="col">LGA</th><th scope="col">Role</th>
-              <th scope="col">Registered</th><th scope="col">Action</th>
+              <th scope="col">Status</th><th scope="col">Registered</th>
+              <th scope="col">Action</th>
             </tr></thead>
             <tbody id="adminRows"></tbody>
           </table>
@@ -2559,13 +2579,36 @@
     }
     return '';
   }
+  var ADMIN_STATUSES = ['New', 'Contacted', 'Verified'];
+  function registrationStatus(r){
+    return ADMIN_STATUSES.indexOf(r.status) !== -1 ? r.status : 'New';
+  }
+  function whatsappNumber(phone){
+    var digits = String(phone || '').replace(/\D/g, '');
+    if (digits.indexOf('234') === 0) return digits;
+    if (digits.charAt(0) === '0') return '234' + digits.slice(1);
+    if (digits.length === 10) return '234' + digits;
+    return digits;
+  }
+  function whatsappLink(r){
+    var number = whatsappNumber(r.phone);
+    if (!number) return '';
+    var firstName = String(r.full_name || '').trim().split(/\s+/)[0] || 'there';
+    var message = 'Assalamu alaikum ' + firstName + ', thank you for joining ' +
+      'the movement of Usman Adamu Ahmed (Suphi), PDP Gubernatorial Candidate, ' +
+      'Bauchi State 2027. You registered as a ' + (r.role || 'Supporter') +
+      ' from ' + (r.lga || 'Bauchi') + ' LGA. Together, we will make Bauchi greater.';
+    return 'https://wa.me/' + number + '?text=' + encodeURIComponent(message);
+  }
   function filteredRegistrations(){
     var q = document.getElementById('adminSearch').value.trim().toLowerCase();
     var roleFilter = document.getElementById('adminRoleFilter').value;
     var lgaFilter = adminLgaFilter.value;
+    var statusFilter = document.getElementById('adminStatusFilter').value;
     return registrations.filter(function(r){
       if (roleFilter && r.role !== roleFilter) return false;
       if (lgaFilter && canonicalLga(r.lga) !== lgaFilter) return false;
+      if (statusFilter && registrationStatus(r) !== statusFilter) return false;
       if (q && (String(r.full_name || '').toLowerCase().indexOf(q) === -1 &&
                 String(r.phone || '').toLowerCase().indexOf(q) === -1)) return false;
       return true;
@@ -2670,16 +2713,79 @@
       var phoneCell = cell('Phone / WhatsApp', '');
       if (r.phone) {
         var a = document.createElement('a');
+        a.className = 'admin-phone';
         a.href = 'tel:' + String(r.phone).replace(/[^+\d]/g, '');
         a.textContent = r.phone;
         phoneCell.appendChild(a);
-      } else { phoneCell.textContent = '\u2014'; }
+        var wa = document.createElement('a');
+        wa.className = 'admin-wa';
+        wa.href = whatsappLink(r);
+        wa.target = '_blank';
+        wa.rel = 'noopener';
+        wa.setAttribute('aria-label',
+          'Message ' + (r.full_name || 'this person') + ' on WhatsApp');
+        wa.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.93C21.94 6.45 17.5 2 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.23 3.7 8.23 8.24 0 4.54-3.69 8.22-8.23 8.22Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28Z"/></svg>';
+        wa.appendChild(document.createTextNode('WhatsApp'));
+        phoneCell.appendChild(wa);
+      } else {
+        var noPhone = document.createElement('span');
+        noPhone.className = 'admin-no-phone';
+        noPhone.textContent = 'No phone number';
+        phoneCell.appendChild(noPhone);
+      }
       cell('LGA', r.lga ? r.lga + ' LGA' : '');
       var roleCell = cell('Role', '');
       var badge = document.createElement('span');
       badge.className = 'admin-role';
       badge.textContent = r.role || '\u2014';
       roleCell.appendChild(badge);
+      var statusCell = cell('Status', '');
+      var statusSelect = document.createElement('select');
+      statusSelect.className = 'admin-status';
+      statusSelect.setAttribute('aria-label',
+        'Status for ' + (r.full_name || 'this person'));
+      ADMIN_STATUSES.forEach(function(status){
+        var opt = document.createElement('option');
+        opt.value = status;
+        opt.textContent = status;
+        statusSelect.appendChild(opt);
+      });
+      statusSelect.value = registrationStatus(r);
+      statusSelect.setAttribute('data-status', statusSelect.value);
+      statusSelect.addEventListener('change', function(){
+        var previous = registrationStatus(r);
+        var next = statusSelect.value;
+        if (next === previous) return;
+        statusSelect.disabled = true;
+        fetchWithTimeout(SUPABASE_URL + '/rest/v1/registrations?id=eq.' +
+          encodeURIComponent(r.id), {
+          method: 'PATCH',
+          headers: adminHeaders(),
+          body: JSON.stringify({status: next})
+        }).then(function(res){
+          if (res.status === 401 || res.status === 403) throw new Error('session');
+          if (!res.ok) throw new Error('status update failed');
+          r.status = next;
+          statusSelect.setAttribute('data-status', next);
+          statusSelect.disabled = false;
+          setAdminMsg(adminDashMsg, 'info',
+            (r.full_name || 'Registration') + ' marked as ' + next + '.');
+          if (document.getElementById('adminStatusFilter').value) renderAdmin();
+        }).catch(function(err){
+          statusSelect.value = previous;
+          statusSelect.setAttribute('data-status', previous);
+          statusSelect.disabled = false;
+          if (err && err.message === 'session') {
+            adminLogout(true);
+            setAdminMsg(adminLoginMsg, 'error',
+              'Your admin session has expired. Please sign in again.');
+          } else {
+            setAdminMsg(adminDashMsg, 'error',
+              'That status could not be saved. Check your connection and try again.');
+          }
+        });
+      });
+      statusCell.appendChild(statusSelect);
       var when = r.created_at ? new Date(r.created_at) : null;
       cell('Registered', when && !isNaN(when)
         ? when.toLocaleString('en-NG', {day: 'numeric', month: 'short', year: 'numeric',
@@ -2725,7 +2831,7 @@
   function loadRegistrations(){
     setAdminMsg(adminDashMsg, 'info', 'Loading registrations\u2026');
     return fetchWithTimeout(SUPABASE_URL +
-      '/rest/v1/registrations?select=id,full_name,phone,lga,role,created_at' +
+      '/rest/v1/registrations?select=id,full_name,phone,lga,role,status,created_at' +
       '&order=created_at.desc&limit=5000',
       {method: 'GET', headers: adminHeaders()})
     .then(function(res){
@@ -2807,7 +2913,7 @@
     adminLogout(false);
     setAdminMsg(adminLoginMsg, 'info', 'You have been logged out.');
   });
-  ['adminSearch', 'adminRoleFilter', 'adminLgaFilter'].forEach(function(id){
+  ['adminSearch', 'adminRoleFilter', 'adminLgaFilter', 'adminStatusFilter'].forEach(function(id){
     var el = document.getElementById(id);
     el.addEventListener('input', renderAdmin);
     el.addEventListener('change', renderAdmin);
@@ -2817,10 +2923,10 @@
     function csv(value){
       return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
     }
-    var lines = [['Full name', 'Phone / WhatsApp', 'LGA', 'Role', 'Registered'].join(',')];
+    var lines = [['Full name', 'Phone / WhatsApp', 'LGA', 'Role', 'Status', 'Registered'].join(',')];
     rows.forEach(function(r){
       lines.push([csv(r.full_name), csv(r.phone), csv(r.lga), csv(r.role),
-        csv(r.created_at)].join(','));
+        csv(registrationStatus(r)), csv(r.created_at)].join(','));
     });
     var blob = new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
     var url = URL.createObjectURL(blob);
