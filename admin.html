@@ -18,7 +18,12 @@ button{border:0;border-radius:10px;padding:13px 18px;font-weight:750;cursor:poin
 .tools{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin-bottom:14px}
 table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:11px;border-bottom:1px solid #e5ece5;vertical-align:top}th{background:#075e2d;color:#fff}
 .pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#e7f4ea;color:#075e2d;font-weight:700;font-size:13px}
-.hidden{display:none!important}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hidden{display:none!important}
+.lgaGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin:6px 0 18px}
+.lgaRow{display:grid;grid-template-columns:130px 1fr 42px;gap:10px;align-items:center;cursor:pointer;padding:5px 6px;border-radius:8px}
+.lgaRow:hover,.lgaRow.active{background:#e7f4ea}.bar{height:14px;background:#e5ece5;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#078a3c,#075e2d);border-radius:999px;min-width:0}
+.lgaRow b{text-align:right}@media(max-width:760px){.lgaGrid{grid-template-columns:1fr}.lgaRow{grid-template-columns:115px 1fr 38px}}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 @media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.tools{grid-template-columns:1fr}table{font-size:14px}th:nth-child(3),td:nth-child(3){display:none}}
 </style></head><body>
 <header><div><h1>Suphi Movement — Admin</h1><p>Usman Adamu Ahmed (Suphi) · PDP Bauchi State 2027</p></div>
@@ -35,6 +40,9 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;
 <div class="stat"><b id="supporters">0</b><span>Supporters</span></div>
 <div class="stat"><b id="mobilisers">0</b><span>Ward Mobilisers</span></div>
 <div class="stat"><b id="volunteers">0</b><span>Volunteers</span></div></div>
+<div class="card" style="margin-bottom:16px"><h2 style="margin-top:0">Registrations by LGA</h2>
+<p style="color:#5a6b5e;margin-top:-6px">Tap an LGA to filter the list below. All 20 LGAs shown.</p>
+<div id="lgaChart" class="lgaGrid"></div></div>
 <div class="card">
 <div class="tools"><input id="search" placeholder="Search name or phone">
 <select id="roleFilter"><option value="">All roles</option><option>Supporter</option><option>Ward Mobiliser</option><option>Volunteer</option></select>
@@ -59,13 +67,18 @@ async function load(){$('msg').textContent='Loading…';
  const r=await fetch(URL_+'/rest/v1/registrations?select=*&order=created_at.desc',{headers:{apikey:KEY,Authorization:'Bearer '+token}});
  if(r.status===401){logout();$('loginErr').textContent='Session expired. Log in again.';return;}
  rows=await r.json();if(!Array.isArray(rows))rows=[];
- const lgas=[...new Set(rows.map(x=>x.lga))].sort();const cur=$('lgaFilter').value;
+ const lgas=ALL_LGAS;const cur=$('lgaFilter').value;
  $('lgaFilter').innerHTML='<option value="">All LGAs</option>'+lgas.map(x=>`<option>${esc(x)}</option>`).join('');$('lgaFilter').value=cur;
  render();$('msg').textContent='Updated '+new Date().toLocaleTimeString();}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function filtered(){const q=$('search').value.toLowerCase(),role=$('roleFilter').value,lga=$('lgaFilter').value;
  return rows.filter(x=>(!role||x.role===role)&&(!lga||x.lga===lga)&&(!q||(x.full_name+' '+(x.phone||'')).toLowerCase().includes(q)));}
-function render(){$('total').textContent=rows.length;
+const ALL_LGAS=['Alkaleri','Bauchi','Bogoro','Dambam','Darazo','Dass','Gamawa','Ganjuwa','Giade','Itas/Gadau',"Jama'are",'Katagum','Kirfi','Misau','Ningi','Shira','Tafawa Balewa','Toro','Warji','Zaki'];
+function renderChart(){const counts={};ALL_LGAS.forEach(l=>counts[l]=0);rows.forEach(x=>{if(counts[x.lga]!==undefined)counts[x.lga]++});
+ const max=Math.max(1,...Object.values(counts));const active=$('lgaFilter').value;
+ $('lgaChart').innerHTML=ALL_LGAS.map(l=>`<div class="lgaRow ${active===l?'active':''}" onclick="pickLga('${l.replace(/'/g,"\'")}')"><span>${esc(l)}</span><span class="bar"><i style="width:${counts[l]/max*100}%"></i></span><b>${counts[l]}</b></div>`).join('');}
+function pickLga(l){$('lgaFilter').value=($('lgaFilter').value===l?'':l);render();}
+function render(){renderChart();$('total').textContent=rows.length;
  $('supporters').textContent=rows.filter(x=>x.role==='Supporter').length;
  $('mobilisers').textContent=rows.filter(x=>x.role==='Ward Mobiliser').length;
  $('volunteers').textContent=rows.filter(x=>x.role==='Volunteer').length;
