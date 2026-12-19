@@ -15,7 +15,7 @@ button{border:0;border-radius:10px;padding:13px 18px;font-weight:750;cursor:poin
 .err{color:#b00020;min-height:20px;margin-top:10px}.ok{color:#075e2d}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .stat{background:#fff;border:1px solid #dfe7df;border-radius:14px;padding:16px}.stat b{font-size:30px;display:block}.stat span{color:#5a6b5e}
-.tools{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin-bottom:14px}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;margin-bottom:14px}
 table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:11px;border-bottom:1px solid #e5ece5;vertical-align:top}th{background:#075e2d;color:#fff}
 .pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#e7f4ea;color:#075e2d;font-weight:700;font-size:13px}
 .hidden{display:none!important}
@@ -47,9 +47,10 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;
 <div class="tools"><input id="search" placeholder="Search name or phone">
 <select id="roleFilter"><option value="">All roles</option><option>Supporter</option><option>Ward Mobiliser</option><option>Volunteer</option></select>
 <select id="lgaFilter"><option value="">All LGAs</option></select>
+<select id="statusFilter"><option value="">All status</option><option>New</option><option>Contacted</option><option>Verified</option></select>
 <button id="export" class="btn2">Export CSV</button></div>
 <div class="row"><button id="refresh" class="ghost">Refresh</button><span id="msg" class="ok"></span></div>
-<div style="overflow:auto;margin-top:14px"><table><thead><tr><th>Name</th><th>Phone</th><th>LGA</th><th>Role</th><th>Registered</th><th></th></tr></thead>
+<div style="overflow:auto;margin-top:14px"><table><thead><tr><th>Name</th><th>Phone</th><th>LGA</th><th>Role</th><th>Status</th><th>Registered</th><th>Actions</th></tr></thead>
 <tbody id="tbody"></tbody></table></div><p id="empty" class="hidden">No registrations match.</p>
 </div></section></main>
 <script>
@@ -71,8 +72,8 @@ async function load(){$('msg').textContent='Loading…';
  $('lgaFilter').innerHTML='<option value="">All LGAs</option>'+lgas.map(x=>`<option>${esc(x)}</option>`).join('');$('lgaFilter').value=cur;
  render();$('msg').textContent='Updated '+new Date().toLocaleTimeString();}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function filtered(){const q=$('search').value.toLowerCase(),role=$('roleFilter').value,lga=$('lgaFilter').value;
- return rows.filter(x=>(!role||x.role===role)&&(!lga||x.lga===lga)&&(!q||(x.full_name+' '+(x.phone||'')).toLowerCase().includes(q)));}
+function filtered(){const q=$('search').value.toLowerCase(),role=$('roleFilter').value,lga=$('lgaFilter').value,st=$('statusFilter').value;
+ return rows.filter(x=>(!role||x.role===role)&&(!lga||x.lga===lga)&&(!st||(x.status||'New')===st)&&(!q||(x.full_name+' '+(x.phone||'')).toLowerCase().includes(q)));}
 const ALL_LGAS=['Alkaleri','Bauchi','Bogoro','Dambam','Darazo','Dass','Gamawa','Ganjuwa','Giade','Itas/Gadau',"Jama'are",'Katagum','Kirfi','Misau','Ningi','Shira','Tafawa Balewa','Toro','Warji','Zaki'];
 function renderChart(){const counts={};ALL_LGAS.forEach(l=>counts[l]=0);rows.forEach(x=>{if(counts[x.lga]!==undefined)counts[x.lga]++});
  const max=Math.max(1,...Object.values(counts));const active=$('lgaFilter').value;
@@ -83,13 +84,22 @@ function render(){renderChart();$('total').textContent=rows.length;
  $('mobilisers').textContent=rows.filter(x=>x.role==='Ward Mobiliser').length;
  $('volunteers').textContent=rows.filter(x=>x.role==='Volunteer').length;
  const f=filtered();$('empty').classList.toggle('hidden',f.length>0);
- $('tbody').innerHTML=f.map(x=>`<tr><td><b>${esc(x.full_name)}</b></td><td>${x.phone?`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:''}</td><td>${esc(x.lga)}</td><td><span class="pill">${esc(x.role)}</span></td><td>${new Date(x.created_at).toLocaleString()}</td><td><button class="ghost" onclick="delRow('${x.id}')">Delete</button></td></tr>`).join('');}
+ $('tbody').innerHTML=f.map(x=>{const wa=waLink(x);const st=x.status||'New';
+ return `<tr><td><b>${esc(x.full_name)}</b></td><td>${x.phone?`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:''}</td><td>${esc(x.lga)}</td><td><span class="pill">${esc(x.role)}</span></td>
+ <td><select onchange="setStatus('${x.id}',this.value)" style="width:auto;padding:7px">${['New','Contacted','Verified'].map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('')}</select></td>
+ <td>${new Date(x.created_at).toLocaleString()}</td>
+ <td><div class="row">${wa?`<a href="${wa}" target="_blank" rel="noopener"><button class="btn2" style="background:#128c4a">WhatsApp</button></a>`:''}<button class="ghost" onclick="delRow('${x.id}')">Delete</button></div></td></tr>`}).join('');}
+function waLink(x){if(!x.phone)return'';let n=String(x.phone).replace(/\D/g,'');if(n.startsWith('0'))n='234'+n.slice(1);if(n.length<10)return'';
+ const msg=encodeURIComponent(`Assalamu alaikum ${x.full_name}, thank you for joining the Suphi Movement as a ${x.role} in ${x.lga} LGA. Together, we will build the Bauchi we deserve, In sha Allah.`);
+ return 'https://wa.me/'+n+'?text='+msg;}
+async function setStatus(id,status){const r=await fetch(URL_+'/rest/v1/registrations?id=eq.'+id,{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({status})});
+ if(r.ok){const row=rows.find(x=>x.id===id);if(row)row.status=status;$('msg').textContent='Status updated to '+status;}else{$('msg').textContent='Could not update status.';load();}}
 async function delRow(id){if(!confirm('Delete this registration?'))return;
  await fetch(URL_+'/rest/v1/registrations?id=eq.'+id,{method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+token}});load();}
 function logout(){token='';sessionStorage.removeItem('suphi_admin_token');location.reload();}
 $('loginForm').addEventListener('submit',login);$('logout').onclick=logout;$('refresh').onclick=load;
-['search','roleFilter','lgaFilter'].forEach(id=>$(id).addEventListener('input',render));
-$('export').onclick=()=>{const f=filtered();const csv='Name,Phone,LGA,Role,Registered\n'+f.map(x=>[x.full_name,x.phone||'',x.lga,x.role,x.created_at].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+['search','roleFilter','lgaFilter','statusFilter'].forEach(id=>$(id).addEventListener('input',render));
+$('export').onclick=()=>{const f=filtered();const csv='Name,Phone,LGA,Role,Status,Registered\n'+f.map(x=>[x.full_name,x.phone||'',x.lga,x.role,x.status||'New',x.created_at].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='suphi-movement-registrations.csv';a.click();};
 if(token){showDash('');load();}
 </script></body></html>
