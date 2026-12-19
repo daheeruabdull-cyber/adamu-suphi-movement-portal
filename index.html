@@ -211,19 +211,34 @@
   @media (max-width:520px){ .profile-facts div{grid-template-columns:1fr;gap:3px} }
 
   /* vision */
-  .vision-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(28px,5vw,60px);align-items:center}
-  .vision-grid figure{margin:0}
-  .vision-grid figure img{border-radius:26px;box-shadow:var(--shadow);aspect-ratio:16/10;object-fit:cover;width:100%}
-  .vision-grid figcaption{margin-top:12px;font-size:.86rem;color:var(--muted);font-weight:600}
-  .quote{margin:28px 0 0;padding:22px 24px;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font-size:1.12rem;line-height:1.5}
+  .vision-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,56px);align-items:stretch}
+  .vision-copy{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+  #vision h2 .serif{display:block}
+  #vision .lede{max-width:none;margin-bottom:28px}
+  .vision-grid figure{margin:0;display:flex;flex-direction:column;min-width:0}
+  .vision-grid figure img{border-radius:26px;box-shadow:var(--shadow);width:100%;flex:1 1 0;min-height:300px;height:100%;object-fit:cover;object-position:center}
+  .vision-grid figcaption{margin-top:12px;font-size:.86rem;line-height:1.45;color:var(--muted);font-weight:600;text-align:left}
+  .quote{margin:auto 0 0;width:100%;padding:22px 24px;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font-size:1.12rem;line-height:1.5}
   .quote .serif{color:var(--green-deep)}
-  @media (max-width:900px){ .vision-grid{grid-template-columns:1fr} }
-  .principles{margin-top:44px;border-top:1.5px solid var(--line)}
-  .principle{display:grid;grid-template-columns:90px 1fr 1.2fr;gap:20px;align-items:baseline;padding:28px 6px;border-bottom:1.5px solid var(--line)}
-  .principle .no{font-weight:900;font-size:1.6rem;color:transparent;-webkit-text-stroke:1.5px var(--red)}
-  .principle h3{margin:0;font-size:1.35rem;font-weight:900;line-height:1.2}
-  .principle p{margin:0;color:var(--muted)}
-  @media (max-width:760px){ .principle{grid-template-columns:52px 1fr} .principle p{grid-column:2} }
+  @media (max-width:900px){
+    .vision-grid{grid-template-columns:1fr;gap:28px}
+    .vision-grid figure img{flex:none;height:auto;min-height:0;aspect-ratio:16/10}
+    .quote{margin-top:0}
+    #vision .lede{margin-bottom:24px}
+  }
+  .principles{margin-top:48px;border-top:1.5px solid var(--line)}
+  .principle{display:grid;grid-template-columns:72px minmax(200px,.85fr) 1.35fr;column-gap:clamp(20px,3vw,40px);align-items:start;padding:26px 0;border-bottom:1.5px solid var(--line)}
+  .principle .no{font-weight:900;font-size:1.6rem;line-height:1.1;padding-top:2px;color:transparent;-webkit-text-stroke:1.5px var(--red)}
+  .principle h3{margin:0;font-size:1.35rem;font-weight:900;line-height:1.2;text-wrap:balance}
+  .principle p{margin:0;color:var(--muted);line-height:1.6}
+  @media (max-width:760px){
+    .principles{margin-top:40px}
+    .principle{grid-template-columns:48px 1fr;column-gap:16px;row-gap:8px;padding:22px 0}
+    .principle .no{font-size:1.35rem}
+    .principle h3{font-size:1.2rem;padding-top:1px}
+    .principle p{grid-column:2}
+  }
+  @media (max-width:420px){ .principle{grid-template-columns:40px 1fr;column-gap:12px} }
 
   /* manifesto */
   .manifesto{background:var(--green-ink);color:#f4f1e6;border-radius:clamp(24px,4vw,44px);overflow:hidden}
@@ -603,7 +618,7 @@
   <section id="vision" style="padding-top:0">
     <div class="wrap">
       <div class="vision-grid">
-        <div class="reveal">
+        <div class="vision-copy reveal">
           <p class="kicker">My Vision for Bauchi State</p>
           <h2>The Bauchi <span class="serif">we deserve</span></h2>
           <p class="lede">
