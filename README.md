@@ -1,13 +1,13 @@
-# Adamu Suphi Movement Portal
+# Usman Adamu Ahmed (Suphi) Movement Portal
 
-Movement portal landing page for Malam Adamu Suphi, PDP governorship candidate for Bauchi State.
+Movement portal for Usman Adamu Ahmed (Suphi), PDP Gubernatorial Candidate, Bauchi State 2027.
 
-A different ideology for Bauchi: model cities across all 20 local government areas, factories employing 20,000 people, job opportunities, education, and health.
+Manifesto: **The Bauchi We Deserve** — agriculture and food security, economy and wealth creation, infrastructure, security and peacebuilding, education, health, youth and women empowerment, tourism and culture, housing, ICT and digital economy, good governance, private sector investment, and implementation roadmap.
 
-## Deploy on Vercel
+Live: https://adamu-suphi-movement-portal.onrender.com/
 
-This is a static site. Import this repository into Vercel — no build command or framework preset is needed. Vercel will serve `index.html` automatically, and every push to `main` will redeploy.
+## Deploy on Render
+Static Site, branch `main`, build command empty, publish directory `.`. Every push to `main` redeploys.
 
 ## Powered by
-
 [VectorDev Solutions](https://wa.me/2348137153961)
