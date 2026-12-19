@@ -607,9 +607,8 @@
   }
   @media (max-width:640px){
     .field-row{grid-template-columns:1fr;gap:0}
-    .role-chip{grid-column:span 3}
-    .role-chip:nth-child(4){grid-column:span 3}
-    .role-chip:nth-child(5){grid-column:span 6}
+    .role-chip{grid-column:span 2}
+    .role-chip:nth-child(3){grid-column:span 6}
     .lga-cloud{grid-template-columns:repeat(3,1fr)}
     .pledge-head{flex-wrap:wrap}
     .pledge-status{margin-left:92px}
@@ -621,6 +620,59 @@
     .pledge-status{margin-left:0}
   }
   @media (max-width:360px){ .lga-cloud{grid-template-columns:repeat(2,1fr)} }
+
+
+  /* registration status + admin dashboard */
+  .join-submit[disabled]{opacity:.65;cursor:wait}
+  .form-status{display:none;margin:18px 0 0;padding:15px 17px;border-radius:14px;font-weight:700;font-size:.95rem;line-height:1.55}
+  .form-status.show{display:block}
+  .form-status.success{background:#e7f5ec;border:1.5px solid #a9d8ba;color:var(--green-ink)}
+  .form-status.warning{background:#fff4e5;border:1.5px solid #f0cf9a;color:#7a4a00}
+  .form-status.saving{background:var(--sand);border:1.5px solid var(--line);color:var(--green-deep)}
+  #admin{background:#f4f8f5;border-top:1.5px solid var(--line)}
+  #admin[hidden]{display:none}
+  .admin-shell{max-width:1080px;margin-inline:auto}
+  .admin-card{background:var(--surface);border:1.5px solid var(--line);border-radius:26px;padding:clamp(24px,4vw,38px);box-shadow:var(--shadow);margin-top:32px}
+  .admin-login{max-width:520px}
+  .admin-card h3{margin:0;font-size:1.4rem;font-weight:900;color:var(--green-deep)}
+  .admin-card .admin-sub{margin:8px 0 22px;color:var(--muted);font-size:.95rem;line-height:1.6}
+  .admin-msg{display:none;margin:16px 0 0;padding:13px 16px;border-radius:13px;font-weight:700;font-size:.92rem;line-height:1.5}
+  .admin-msg.show{display:block}
+  .admin-msg.error{background:#fdecec;border:1.5px solid #f3c2c6;color:var(--red-dark)}
+  .admin-msg.info{background:#e7f5ec;border:1.5px solid #a9d8ba;color:var(--green-ink)}
+  .admin-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+  .admin-toolbar .who{font-weight:800;color:var(--green-deep);overflow-wrap:anywhere}
+  .admin-toolbar .who span{display:block;font-size:.82rem;font-weight:700;color:var(--muted)}
+  .admin-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .admin-actions .btn{min-height:46px;padding:10px 18px;font-size:.92rem}
+  .admin-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+  .admin-stat{border:1.5px solid var(--line);border-radius:18px;padding:16px;background:#fbfdfb}
+  .admin-stat b{display:block;font-size:1.9rem;line-height:1;font-weight:900;color:var(--green-deep);font-variant-numeric:tabular-nums}
+  .admin-stat span{display:block;margin-top:7px;font-size:.76rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .admin-stat.red b{color:var(--red)}
+  .admin-filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;margin-bottom:18px}
+  .admin-filters label{display:flex;flex-direction:column;gap:7px;font-size:.78rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .admin-filters input,.admin-filters select{height:50px;padding:0 14px;border-radius:12px;border:1.5px solid #cfdad1;background:#fff;color:var(--ink);font-size:.96rem;font-weight:600;letter-spacing:0;text-transform:none;width:100%}
+  .admin-count{margin:0 0 12px;font-weight:800;color:var(--green-deep)}
+  .admin-table-wrap{border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+  .admin-table{width:100%;border-collapse:collapse;font-size:.94rem}
+  .admin-table th{text-align:left;background:var(--green-deep);color:#fff;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;padding:14px 16px}
+  .admin-table td{padding:14px 16px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+  .admin-table tbody tr:nth-child(even){background:#f7faf7}
+  .admin-role{display:inline-block;padding:5px 11px;border-radius:999px;background:var(--sand);color:var(--green-deep);font-weight:800;font-size:.82rem;white-space:nowrap}
+  .admin-delete{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid #f3c2c6;background:#fff;color:var(--red-dark);font-weight:800;cursor:pointer}
+  .admin-delete:hover{background:#fdecec}
+  .admin-delete.confirm{background:var(--red);border-color:var(--red);color:#fff}
+  .admin-empty{padding:36px 20px;text-align:center;color:var(--muted);font-weight:700}
+  @media (max-width:860px){ .admin-stats{grid-template-columns:repeat(2,1fr)} .admin-filters{grid-template-columns:1fr} }
+  @media (max-width:720px){
+    .admin-table thead{display:none}
+    .admin-table,.admin-table tbody,.admin-table tr,.admin-table td{display:block;width:100%}
+    .admin-table tr{padding:10px 0;border-top:1.5px solid var(--line)}
+    .admin-table tbody tr:first-child{border-top:0}
+    .admin-table td{border-top:0;padding:6px 16px}
+    .admin-table td::before{content:attr(data-label);display:block;font-size:.68rem;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  }
 
   /* footer — four equal aligned columns over a copyright bar */
   footer{
@@ -1392,8 +1444,8 @@
           <div class="no" aria-hidden="true">01</div>
           <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2"/><path d="M18.5 5.5v6M15.5 8.5h6"/></svg></span>
           <h3>Join the Movement</h3>
-          <p>Add your name and LGA, create your pledge card, and send it to your ward
-          or LGA coordinator to be counted in.</p>
+          <p>Add your name and LGA to register with the movement, then create your
+          personal pledge card.</p>
           <a class="btn" href="#join" data-join-role="Supporter">Join as a Supporter <span class="arr" aria-hidden="true">→</span></a>
         </div>
         <div class="involve-card reveal">
@@ -1560,10 +1612,10 @@
         </details>
         <details class="faq-item" name="faq">
           <summary>How do I join, and what happens to my details?</summary>
-          <p>Fill in the form below and your pledge card is created instantly. Copy or
-          download it and send it to your ward or LGA coordinator to be counted in.
-          Your details stay on this page — nothing is submitted or saved by the
-          website.</p>
+          <p>Fill in the form below to register with the movement — your details are
+          saved securely for movement coordinators, and only the authorised admin can
+          view the registration list. Your pledge card is created instantly on your
+          device for you to copy or download.</p>
         </details>
       </div>
     </div>
@@ -1577,8 +1629,8 @@
           <p class="kicker">Join the Movement</p>
           <h2>Stand with <span class="serif">Usman Suphi</span></h2>
           <p class="lede">
-            Complete the short form and your personal pledge card is created instantly —
-            copy or download it and send it to your ward or LGA coordinator to be counted in.
+            Complete the short form to register with the movement. Your personal pledge
+            card is created instantly — copy or download it to share with your people.
           </p>
         </div>
         <div class="join-assure">
@@ -1586,9 +1638,10 @@
             <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4.5"/></svg>
           </span>
           <div>
-            <h3>Your details stay with you</h3>
-            <p>Your pledge card is generated on your device. Nothing is submitted to, or
-            saved by, this website — you choose who to send it to.</p>
+            <h3>Your registration is protected</h3>
+            <p>Your registration details are saved securely for movement coordinators,
+            and only the authorised admin can view the list. Your pledge card is
+            generated on your device.</p>
           </div>
         </div>
       </div>
@@ -1598,7 +1651,7 @@
           <div class="join-form-head">
             <div>
               <h3>Membership pledge form</h3>
-              <p>Fields marked <span style="color:var(--red);font-weight:900">*</span> are required for your pledge card.</p>
+              <p>Fields marked <span style="color:var(--red);font-weight:900">*</span> are required to register and create your pledge card.</p>
             </div>
             <div class="join-progress" aria-hidden="true">
               <b id="joinProgressLabel">1 of 3 complete</b>
@@ -1640,8 +1693,6 @@
               <button type="button" class="role-chip" aria-pressed="true" data-role="Supporter">Supporter</button>
               <button type="button" class="role-chip" aria-pressed="false" data-role="Volunteer">Volunteer</button>
               <button type="button" class="role-chip" aria-pressed="false" data-role="Ward Mobiliser">Ward Mobiliser</button>
-              <button type="button" class="role-chip" aria-pressed="false" data-role="Youth Leader">Youth Leader</button>
-              <button type="button" class="role-chip" aria-pressed="false" data-role="Women Leader">Women Leader</button>
             </div>
           </div>
 
@@ -1650,12 +1701,15 @@
             <span id="formErrorText">Please add your name and select your LGA so your pledge card is complete.</span>
           </p>
 
-          <button type="submit" class="btn btn-red join-submit">Create &amp; copy my pledge card <span class="arr" aria-hidden="true">→</span></button>
+          <button type="submit" class="btn btn-red join-submit" id="joinSubmit">Register &amp; create my pledge card <span class="arr" aria-hidden="true">→</span></button>
+
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
 
           <p class="form-note" id="formNote">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-            <span>Generated on your device only — nothing is submitted or saved by this
-            website. Send your copied pledge to your ward or LGA coordinator to be counted in.</span>
+            <span>Your registration details are saved securely for movement coordinators —
+            only the authorised admin can view the list. Your pledge card is generated
+            on your device.</span>
           </p>
         </form>
 
@@ -1687,11 +1741,86 @@
           <div class="join-next">
             <h3>What happens next</h3>
             <ol>
-              <li><span class="step" aria-hidden="true">1</span><span><b>Create your card</b> — it updates live as you fill in the form.</span></li>
-              <li><span class="step" aria-hidden="true">2</span><span><b>Copy it, or download the PDF card</b> using the buttons on your pledge card.</span></li>
-              <li><span class="step" aria-hidden="true">3</span><span><b>Send it to your ward or LGA coordinator</b> on WhatsApp to be counted in.</span></li>
+              <li><span class="step" aria-hidden="true">1</span><span><b>Register</b> — submit the form and your details are saved for movement coordinators.</span></li>
+              <li><span class="step" aria-hidden="true">2</span><span><b>Copy your pledge, or download the PDF card</b> using the buttons on your pledge card.</span></li>
+              <li><span class="step" aria-hidden="true">3</span><span><b>Share it</b> with your ward and family, and a coordinator can reach you on the phone number you gave.</span></li>
             </ol>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN (revealed from the footer Admin Login link or #admin) -->
+  <section id="admin" hidden aria-labelledby="adminTitle">
+    <div class="wrap admin-shell">
+      <p class="kicker">Movement Admin</p>
+      <h2 id="adminTitle">Registration <span class="serif">dashboard</span></h2>
+      <p class="lede">For authorised movement coordinators only. Sign in with the admin
+      account to see everyone who has registered, by role and LGA.</p>
+
+      <div class="admin-card admin-login" id="adminLoginCard">
+        <h3>Admin sign in</h3>
+        <p class="admin-sub">Use the admin email and password created for this movement.
+        The registration list is never shown to public visitors.</p>
+        <form id="adminLoginForm" novalidate>
+          <div class="field">
+            <label for="adminEmail"><span>Email</span></label>
+            <input id="adminEmail" name="email" type="email" autocomplete="username" placeholder="Admin email" required>
+          </div>
+          <div class="field">
+            <label for="adminPassword"><span>Password</span></label>
+            <input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Admin password" required>
+          </div>
+          <button type="submit" class="btn btn-green join-submit" id="adminLoginBtn">Sign in to dashboard</button>
+          <p class="admin-msg" id="adminLoginMsg" role="alert"></p>
+        </form>
+      </div>
+
+      <div class="admin-card" id="adminDashCard" hidden>
+        <div class="admin-toolbar">
+          <div class="who">Registrations<span id="adminWho"></span></div>
+          <div class="admin-actions">
+            <button type="button" class="btn btn-ghost" id="adminRefresh">Refresh</button>
+            <button type="button" class="btn btn-green" id="adminExport">Export CSV</button>
+            <button type="button" class="btn btn-red" id="adminLogout">Log out</button>
+          </div>
+        </div>
+        <div class="admin-stats" aria-label="Registration totals">
+          <div class="admin-stat red"><b id="statTotal">0</b><span>Total registered</span></div>
+          <div class="admin-stat"><b id="statSupporter">0</b><span>Supporters</span></div>
+          <div class="admin-stat"><b id="statMobiliser">0</b><span>Ward Mobilisers</span></div>
+          <div class="admin-stat"><b id="statVolunteer">0</b><span>Volunteers</span></div>
+          <div class="admin-stat"><b id="statLgas">0</b><span>LGAs represented</span></div>
+        </div>
+        <div class="admin-filters">
+          <label>Search name or phone
+            <input id="adminSearch" type="search" placeholder="e.g. Amina or 0803…" autocomplete="off">
+          </label>
+          <label>Role
+            <select id="adminRoleFilter">
+              <option value="">All roles</option>
+              <option>Supporter</option>
+              <option>Ward Mobiliser</option>
+              <option>Volunteer</option>
+            </select>
+          </label>
+          <label>LGA
+            <select id="adminLgaFilter"><option value="">All 20 LGAs</option></select>
+          </label>
+        </div>
+        <p class="admin-count" id="adminCount" role="status"></p>
+        <p class="admin-msg" id="adminDashMsg" role="alert"></p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr>
+              <th scope="col">Name</th><th scope="col">Phone / WhatsApp</th>
+              <th scope="col">LGA</th><th scope="col">Role</th>
+              <th scope="col">Registered</th><th scope="col">Action</th>
+            </tr></thead>
+            <tbody id="adminRows"></tbody>
+          </table>
+          <p class="admin-empty" id="adminEmpty" hidden>No registrations match. When people join through the form above, they will appear here.</p>
         </div>
       </div>
     </div>
@@ -1733,6 +1862,7 @@
           <li><a href="#news">News &amp; Activities</a></li>
           <li><a href="#involved">Get Involved</a></li>
           <li><a href="#join">Join the Movement</a></li>
+          <li><a href="#admin" id="adminLink">Admin Login</a></li>
         </ul>
       </nav>
 
@@ -2241,9 +2371,23 @@
       document.fonts.ready.then(start, start);
     } else { start(); }
   });
-  document.getElementById('joinForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    if (!createAndCopyPledge()) return;
+  /* ---- Supabase registration + admin dashboard ----
+     Publishable key is public by design; row-level security lets visitors
+     insert a registration only, and only the signed-in admin can read,
+     update or delete the list. No secret key is used on this page. */
+  var SUPABASE_URL = 'https://wxofxbhhrmzffmxhktnp.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_5NnKGZynZ8vHZv8Z1XjXVg_-XqiLZMi';
+  var joinSubmit = document.getElementById('joinSubmit');
+  var joinSubmitLabel = joinSubmit.innerHTML;
+  var formStatus = document.getElementById('formStatus');
+  var savingRegistration = false;
+  var savedSignature = '';
+
+  function setFormStatus(kind, message){
+    formStatus.className = 'form-status show ' + kind;
+    formStatus.textContent = message;
+  }
+  function scrollToPledge(){
     var rect = pledgeCard.getBoundingClientRect();
     if (rect.top < 0 || rect.bottom > window.innerHeight) {
       pledgeCard.scrollIntoView({
@@ -2251,6 +2395,319 @@
         block: 'center'
       });
     }
+  }
+  function fetchWithTimeout(url, options, ms){
+    if (!('AbortController' in window)) return fetch(url, options);
+    var controller = new AbortController();
+    var timer = setTimeout(function(){ controller.abort(); }, ms || 20000);
+    options.signal = controller.signal;
+    return fetch(url, options).then(function(res){
+      clearTimeout(timer); return res;
+    }, function(err){ clearTimeout(timer); throw err; });
+  }
+
+  document.getElementById('joinForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (savingRegistration) return;
+    update();
+    if (!validate()) return;
+    update();
+    var payload = {
+      full_name: nameInput.value.trim(),
+      phone: phoneInput.value.trim() || null,
+      lga: select.value,
+      role: role
+    };
+    var signature = [payload.full_name.toLowerCase(), payload.phone || '',
+      payload.lga, payload.role].join('|');
+    /* copy first, while the tap still counts as user activation */
+    copyText(pledgeMessage(), function(){});
+    if (signature === savedSignature) {
+      setFormStatus('success', '\u2713 You are already registered as a ' + payload.role +
+        ' from ' + payload.lga + ' LGA. Your pledge has been copied again \u2014 ' +
+        'share it with your ward and family.');
+      showPledgeStatus('\u2713 Registered \u2014 pledge copied. Share it on WhatsApp.');
+      scrollToPledge();
+      return;
+    }
+    savingRegistration = true;
+    joinSubmit.disabled = true;
+    joinSubmit.textContent = 'Registering\u2026 please wait';
+    setFormStatus('saving', 'Saving your registration securely\u2026');
+    fetchWithTimeout(SUPABASE_URL + '/rest/v1/registrations', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(payload)
+    }).then(function(res){
+      if (!res.ok) throw new Error('registration failed: ' + res.status);
+      savedSignature = signature;
+      setFormStatus('success', '\u2713 Welcome to the movement, ' + payload.full_name +
+        '! You are registered as a ' + payload.role + ' from ' + payload.lga +
+        ' LGA. Your pledge has been copied \u2014 share it with your ward and family, ' +
+        'or download your PDF pledge card.');
+      showPledgeStatus('\u2713 Registered \u2014 pledge ready and copied. Share it on WhatsApp.');
+      pledgeStatus.textContent = 'Registered \u2713';
+    }).catch(function(){
+      setFormStatus('warning', 'Your pledge card is ready and copied, but your ' +
+        'registration could not be saved just now. Please check your connection and ' +
+        'tap Register again, or send your copied pledge to your ward or LGA ' +
+        'coordinator so you are counted in.');
+      showPledgeStatus('Pledge copied \u2014 but registration was not saved. Please try again.');
+    }).then(function(){
+      savingRegistration = false;
+      joinSubmit.disabled = false;
+      joinSubmit.innerHTML = joinSubmitLabel;
+      scrollToPledge();
+    });
+  });
+
+  /* ---- admin dashboard ---- */
+  var adminSection = document.getElementById('admin');
+  var adminLoginCard = document.getElementById('adminLoginCard');
+  var adminDashCard = document.getElementById('adminDashCard');
+  var adminLoginMsg = document.getElementById('adminLoginMsg');
+  var adminDashMsg = document.getElementById('adminDashMsg');
+  var adminToken = ''; /* memory only — never stored on the device */
+  var adminEmailValue = '';
+  var registrations = [];
+
+  function showAdmin(){
+    adminSection.hidden = false;
+  }
+  var adminLink = document.getElementById('adminLink');
+  if (adminLink) adminLink.addEventListener('click', showAdmin);
+  window.addEventListener('hashchange', function(){
+    if (window.location.hash === '#admin') showAdmin();
+  });
+  if (window.location.hash === '#admin') showAdmin();
+
+  var adminLgaFilter = document.getElementById('adminLgaFilter');
+  LGAS.forEach(function(lga){
+    var opt = document.createElement('option');
+    opt.value = lga; opt.textContent = lga + ' LGA';
+    adminLgaFilter.appendChild(opt);
+  });
+
+  function setAdminMsg(el, kind, message){
+    if (!message) { el.className = 'admin-msg'; el.textContent = ''; return; }
+    el.className = 'admin-msg show ' + kind;
+    el.textContent = message;
+  }
+  function adminHeaders(){
+    return {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + adminToken,
+      'Content-Type': 'application/json'
+    };
+  }
+  function filteredRegistrations(){
+    var q = document.getElementById('adminSearch').value.trim().toLowerCase();
+    var roleFilter = document.getElementById('adminRoleFilter').value;
+    var lgaFilter = adminLgaFilter.value;
+    return registrations.filter(function(r){
+      if (roleFilter && r.role !== roleFilter) return false;
+      if (lgaFilter && r.lga !== lgaFilter) return false;
+      if (q && (String(r.full_name || '').toLowerCase().indexOf(q) === -1 &&
+                String(r.phone || '').toLowerCase().indexOf(q) === -1)) return false;
+      return true;
+    });
+  }
+  function renderAdmin(){
+    var counts = {Supporter: 0, 'Ward Mobiliser': 0, Volunteer: 0};
+    var lgaSet = {};
+    registrations.forEach(function(r){
+      if (counts.hasOwnProperty(r.role)) counts[r.role]++;
+      if (r.lga) lgaSet[r.lga] = true;
+    });
+    document.getElementById('statTotal').textContent = registrations.length;
+    document.getElementById('statSupporter').textContent = counts.Supporter;
+    document.getElementById('statMobiliser').textContent = counts['Ward Mobiliser'];
+    document.getElementById('statVolunteer').textContent = counts.Volunteer;
+    document.getElementById('statLgas').textContent = Object.keys(lgaSet).length;
+    document.getElementById('adminWho').textContent =
+      'Signed in as ' + adminEmailValue;
+
+    var rows = filteredRegistrations();
+    document.getElementById('adminCount').textContent =
+      'Showing ' + rows.length + ' of ' + registrations.length + ' registrations';
+    var tbody = document.getElementById('adminRows');
+    tbody.innerHTML = '';
+    document.getElementById('adminEmpty').hidden = rows.length > 0;
+    rows.forEach(function(r){
+      var tr = document.createElement('tr');
+      function cell(label, text){
+        var td = document.createElement('td');
+        td.setAttribute('data-label', label);
+        td.textContent = text || '\u2014';
+        tr.appendChild(td);
+        return td;
+      }
+      cell('Name', r.full_name);
+      var phoneCell = cell('Phone / WhatsApp', '');
+      if (r.phone) {
+        var a = document.createElement('a');
+        a.href = 'tel:' + String(r.phone).replace(/[^+\d]/g, '');
+        a.textContent = r.phone;
+        phoneCell.appendChild(a);
+      } else { phoneCell.textContent = '\u2014'; }
+      cell('LGA', r.lga ? r.lga + ' LGA' : '');
+      var roleCell = cell('Role', '');
+      var badge = document.createElement('span');
+      badge.className = 'admin-role';
+      badge.textContent = r.role || '\u2014';
+      roleCell.appendChild(badge);
+      var when = r.created_at ? new Date(r.created_at) : null;
+      cell('Registered', when && !isNaN(when)
+        ? when.toLocaleString('en-NG', {day: 'numeric', month: 'short', year: 'numeric',
+            hour: 'numeric', minute: '2-digit'})
+        : '');
+      var actionCell = cell('Action', '');
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'admin-delete';
+      del.textContent = 'Delete';
+      del.setAttribute('aria-label', 'Delete registration for ' + (r.full_name || 'this person'));
+      del.addEventListener('click', function(){
+        if (!del.classList.contains('confirm')) {
+          del.classList.add('confirm');
+          del.textContent = 'Tap again to delete';
+          setTimeout(function(){
+            del.classList.remove('confirm');
+            del.textContent = 'Delete';
+          }, 4000);
+          return;
+        }
+        del.disabled = true;
+        del.textContent = 'Deleting\u2026';
+        fetchWithTimeout(SUPABASE_URL + '/rest/v1/registrations?id=eq.' +
+          encodeURIComponent(r.id), {method: 'DELETE', headers: adminHeaders()})
+        .then(function(res){
+          if (!res.ok) throw new Error('delete failed');
+          registrations = registrations.filter(function(x){ return x.id !== r.id; });
+          renderAdmin();
+          setAdminMsg(adminDashMsg, 'info', 'Registration deleted.');
+        }).catch(function(){
+          del.disabled = false;
+          del.classList.remove('confirm');
+          del.textContent = 'Delete';
+          setAdminMsg(adminDashMsg, 'error',
+            'That registration could not be deleted. Check your connection and try again.');
+        });
+      });
+      actionCell.appendChild(del);
+      tbody.appendChild(tr);
+    });
+  }
+  function loadRegistrations(){
+    setAdminMsg(adminDashMsg, 'info', 'Loading registrations\u2026');
+    return fetchWithTimeout(SUPABASE_URL +
+      '/rest/v1/registrations?select=id,full_name,phone,lga,role,created_at' +
+      '&order=created_at.desc&limit=5000',
+      {method: 'GET', headers: adminHeaders()})
+    .then(function(res){
+      if (res.status === 401 || res.status === 403) {
+        throw new Error('session');
+      }
+      if (!res.ok) throw new Error('load failed');
+      return res.json();
+    }).then(function(data){
+      registrations = Array.isArray(data) ? data : [];
+      setAdminMsg(adminDashMsg, '', '');
+      renderAdmin();
+    }).catch(function(err){
+      if (err && err.message === 'session') {
+        adminLogout(true);
+        setAdminMsg(adminLoginMsg, 'error',
+          'Your admin session has expired. Please sign in again.');
+      } else {
+        setAdminMsg(adminDashMsg, 'error',
+          'Registrations could not be loaded. Check your connection and tap Refresh.');
+      }
+    });
+  }
+  function adminLogout(sessionExpired){
+    var token = adminToken;
+    adminToken = '';
+    adminEmailValue = '';
+    registrations = [];
+    adminDashCard.hidden = true;
+    adminLoginCard.hidden = false;
+    document.getElementById('adminPassword').value = '';
+    if (token && !sessionExpired) {
+      fetch(SUPABASE_URL + '/auth/v1/logout', {
+        method: 'POST',
+        headers: {'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + token}
+      }).catch(function(){});
+    }
+  }
+  document.getElementById('adminLoginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var email = document.getElementById('adminEmail').value.trim();
+    var password = document.getElementById('adminPassword').value;
+    var btn = document.getElementById('adminLoginBtn');
+    if (!email || !password) {
+      setAdminMsg(adminLoginMsg, 'error', 'Enter your admin email and password.');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Signing in\u2026';
+    setAdminMsg(adminLoginMsg, '', '');
+    fetchWithTimeout(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: {'apikey': SUPABASE_KEY, 'Content-Type': 'application/json'},
+      body: JSON.stringify({email: email, password: password})
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if (!res.ok || !data.access_token) throw new Error('login failed');
+        adminToken = data.access_token;
+        adminEmailValue = (data.user && data.user.email) || email;
+        document.getElementById('adminPassword').value = '';
+        adminLoginCard.hidden = true;
+        adminDashCard.hidden = false;
+        return loadRegistrations();
+      });
+    }).catch(function(){
+      setAdminMsg(adminLoginMsg, 'error',
+        'Sign in failed. Check the admin email and password, then try again.');
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = 'Sign in to dashboard';
+    });
+  });
+  document.getElementById('adminRefresh').addEventListener('click', loadRegistrations);
+  document.getElementById('adminLogout').addEventListener('click', function(){
+    adminLogout(false);
+    setAdminMsg(adminLoginMsg, 'info', 'You have been logged out.');
+  });
+  ['adminSearch', 'adminRoleFilter', 'adminLgaFilter'].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener('input', renderAdmin);
+    el.addEventListener('change', renderAdmin);
+  });
+  document.getElementById('adminExport').addEventListener('click', function(){
+    var rows = filteredRegistrations();
+    function csv(value){
+      return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
+    }
+    var lines = [['Full name', 'Phone / WhatsApp', 'LGA', 'Role', 'Registered'].join(',')];
+    rows.forEach(function(r){
+      lines.push([csv(r.full_name), csv(r.phone), csv(r.lga), csv(r.role),
+        csv(r.created_at)].join(','));
+    });
+    var blob = new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'suphi-movement-registrations.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
   });
 
   /* animated hero counters */

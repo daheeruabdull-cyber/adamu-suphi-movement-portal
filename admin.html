@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suphi Movement — Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#f4f7f4;color:#14231a}
+header{background:#075e2d;color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px}header p{margin:3px 0 0;opacity:.9;font-size:14px}
+.stripe{height:6px;background:linear-gradient(90deg,#078a3c 0 33%,#fff 33% 66%,#d92323 66%)}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.card{background:#fff;border:1px solid #dfe7df;border-radius:16px;padding:20px;box-shadow:0 8px 28px rgba(0,0,0,.06)}
+#loginCard{max-width:440px;margin:36px auto}
+label{display:block;font-weight:650;margin:14px 0 6px}input,select{width:100%;padding:13px;border:1px solid #cbd8cb;border-radius:10px;font-size:16px}
+button{border:0;border-radius:10px;padding:13px 18px;font-weight:750;cursor:pointer;font-size:15px}
+.btn{background:#d92323;color:#fff;width:100%;margin-top:18px}.btn2{background:#075e2d;color:#fff}.ghost{background:#eef4ee;color:#075e2d}
+.err{color:#b00020;min-height:20px;margin-top:10px}.ok{color:#075e2d}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid #dfe7df;border-radius:14px;padding:16px}.stat b{font-size:30px;display:block}.stat span{color:#5a6b5e}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:11px;border-bottom:1px solid #e5ece5;vertical-align:top}th{background:#075e2d;color:#fff}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#e7f4ea;color:#075e2d;font-weight:700;font-size:13px}
+.hidden{display:none!important}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.tools{grid-template-columns:1fr}table{font-size:14px}th:nth-child(3),td:nth-child(3){display:none}}
+</style></head><body>
+<header><div><h1>Suphi Movement — Admin</h1><p>Usman Adamu Ahmed (Suphi) · PDP Bauchi State 2027</p></div>
+<div class="row"><span id="who"></span><button id="logout" class="ghost hidden">Log out</button></div></header><div class="stripe"></div>
+<main>
+<section id="loginCard" class="card"><h2>Admin login</h2><p>Sign in to see people who registered, by role and LGA.</p>
+<form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username" placeholder="daheeruabdull@gmail.com">
+<label>Password</label><input id="password" type="password" required autocomplete="current-password">
+<button class="btn" type="submit">Log in</button><div id="loginErr" class="err"></div></form></section>
+
+<section id="dash" class="hidden">
+<div class="stats">
+<div class="stat"><b id="total">0</b><span>Total registered</span></div>
+<div class="stat"><b id="supporters">0</b><span>Supporters</span></div>
+<div class="stat"><b id="mobilisers">0</b><span>Ward Mobilisers</span></div>
+<div class="stat"><b id="volunteers">0</b><span>Volunteers</span></div></div>
+<div class="card">
+<div class="tools"><input id="search" placeholder="Search name or phone">
+<select id="roleFilter"><option value="">All roles</option><option>Supporter</option><option>Ward Mobiliser</option><option>Volunteer</option></select>
+<select id="lgaFilter"><option value="">All LGAs</option></select>
+<button id="export" class="btn2">Export CSV</button></div>
+<div class="row"><button id="refresh" class="ghost">Refresh</button><span id="msg" class="ok"></span></div>
+<div style="overflow:auto;margin-top:14px"><table><thead><tr><th>Name</th><th>Phone</th><th>LGA</th><th>Role</th><th>Registered</th><th></th></tr></thead>
+<tbody id="tbody"></tbody></table></div><p id="empty" class="hidden">No registrations match.</p>
+</div></section></main>
+<script>
+const URL_='https://wxofxbhhrmzffmxhktnp.supabase.co';
+const KEY='sb_publishable_5NnKGZynZ8vHZv8Z1XjXVg_-XqiLZMi';
+let token=sessionStorage.getItem('suphi_admin_token')||'', rows=[];
+const $=id=>document.getElementById(id);
+async function login(e){e.preventDefault();$('loginErr').textContent='Signing in…';
+ const r=await fetch(URL_+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok){$('loginErr').textContent=d.error_description||d.msg||'Login failed. Check email and password.';return;}
+ token=d.access_token;sessionStorage.setItem('suphi_admin_token',token);showDash(d.user&&d.user.email);load();}
+function showDash(email){$('loginCard').classList.add('hidden');$('dash').classList.remove('hidden');$('logout').classList.remove('hidden');if(email)$('who').textContent=email;}
+async function load(){$('msg').textContent='Loading…';
+ const r=await fetch(URL_+'/rest/v1/registrations?select=*&order=created_at.desc',{headers:{apikey:KEY,Authorization:'Bearer '+token}});
+ if(r.status===401){logout();$('loginErr').textContent='Session expired. Log in again.';return;}
+ rows=await r.json();if(!Array.isArray(rows))rows=[];
+ const lgas=[...new Set(rows.map(x=>x.lga))].sort();const cur=$('lgaFilter').value;
+ $('lgaFilter').innerHTML='<option value="">All LGAs</option>'+lgas.map(x=>`<option>${esc(x)}</option>`).join('');$('lgaFilter').value=cur;
+ render();$('msg').textContent='Updated '+new Date().toLocaleTimeString();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function filtered(){const q=$('search').value.toLowerCase(),role=$('roleFilter').value,lga=$('lgaFilter').value;
+ return rows.filter(x=>(!role||x.role===role)&&(!lga||x.lga===lga)&&(!q||(x.full_name+' '+(x.phone||'')).toLowerCase().includes(q)));}
+function render(){$('total').textContent=rows.length;
+ $('supporters').textContent=rows.filter(x=>x.role==='Supporter').length;
+ $('mobilisers').textContent=rows.filter(x=>x.role==='Ward Mobiliser').length;
+ $('volunteers').textContent=rows.filter(x=>x.role==='Volunteer').length;
+ const f=filtered();$('empty').classList.toggle('hidden',f.length>0);
+ $('tbody').innerHTML=f.map(x=>`<tr><td><b>${esc(x.full_name)}</b></td><td>${x.phone?`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:''}</td><td>${esc(x.lga)}</td><td><span class="pill">${esc(x.role)}</span></td><td>${new Date(x.created_at).toLocaleString()}</td><td><button class="ghost" onclick="delRow('${x.id}')">Delete</button></td></tr>`).join('');}
+async function delRow(id){if(!confirm('Delete this registration?'))return;
+ await fetch(URL_+'/rest/v1/registrations?id=eq.'+id,{method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+token}});load();}
+function logout(){token='';sessionStorage.removeItem('suphi_admin_token');location.reload();}
+$('loginForm').addEventListener('submit',login);$('logout').onclick=logout;$('refresh').onclick=load;
+['search','roleFilter','lgaFilter'].forEach(id=>$(id).addEventListener('input',render));
+$('export').onclick=()=>{const f=filtered();const csv='Name,Phone,LGA,Role,Registered\n'+f.map(x=>[x.full_name,x.phone||'',x.lga,x.role,x.created_at].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='suphi-movement-registrations.csv';a.click();};
+if(token){showDash('');load();}
+</script></body></html>
