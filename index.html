@@ -226,9 +226,53 @@
   .hausa-welcome .hw-mark{width:9px;height:9px;border-radius:50%;background:var(--red);flex:0 0 9px}
   .hausa-welcome span:last-child{color:var(--muted);font-weight:600}
   .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-  .hero-points{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
-  .hero-points div{font-size:.9rem;color:var(--muted);font-weight:600}
-  .hero-points b{display:block;font-size:1.35rem;color:var(--ink);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+  /* stats strip — directly under the countdown, same width and radius */
+  .hero-points{
+    position:relative;overflow:hidden;list-style:none;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;
+    margin:16px 0 0;padding:0;border:1.5px solid var(--line);border-radius:22px;
+    background:linear-gradient(180deg,#ffffff 0%,#f3f8f4 100%);
+    box-shadow:0 14px 34px rgba(5,61,39,.08);
+  }
+  .hero-points::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:5px;z-index:1;
+    background:linear-gradient(90deg,var(--green) 0 38%,#dfe9e2 38% 62%,var(--red) 62% 100%);
+  }
+  .hero-points li{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:0;min-height:122px;padding:24px 16px 20px;text-align:center;
+  }
+  .hero-points li + li{border-left:1px solid var(--line)}
+  .hero-points li::before{
+    content:"";width:26px;height:4px;border-radius:999px;background:var(--green);margin-bottom:12px;
+  }
+  .hero-points li:nth-child(2)::before{background:var(--red)}
+  .hero-points b{
+    display:block;font-size:clamp(1.95rem,3.4vw,2.35rem);color:var(--green-deep);
+    font-weight:900;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;
+  }
+  .hero-points li span{
+    display:flex;align-items:flex-start;justify-content:center;
+    min-height:2.9em;max-width:15ch;margin-top:9px;
+    font-size:.78rem;font-weight:800;line-height:1.45;letter-spacing:.09em;
+    text-transform:uppercase;color:#43554b;text-wrap:balance;
+  }
+  .hero-points li:nth-child(3) span{max-width:19ch}
+  @media (max-width:640px){
+    .hero-points{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;margin-top:14px;border-radius:18px}
+    .hero-points li{min-height:112px;padding:20px 14px 17px}
+    .hero-points li:nth-child(3){
+      grid-column:1 / -1;border-left:0;border-top:1px solid var(--line);
+    }
+    .hero-points li:nth-child(3) span{max-width:34ch}
+    .hero-points b{font-size:1.85rem}
+    .hero-points li span{font-size:.74rem;letter-spacing:.08em}
+  }
+  @media (max-width:380px){
+    .hero-points li{min-height:104px;padding:18px 10px 15px}
+    .hero-points b{font-size:1.65rem}
+    .hero-points li span{font-size:.7rem}
+  }
   /* election day countdown */
   .countdown{
     position:relative;overflow:hidden;margin-top:30px;border-radius:22px;color:#fff;
@@ -928,9 +972,6 @@
   @media (max-width:640px){
     section{padding:48px 0}
     .hero-ctas .btn{flex:1 1 100%}
-    .hero-points{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-    .hero-points div{font-size:.8rem}
-    .hero-points b{font-size:1.15rem}
     .badge{left:8px;top:16px;font-size:.68rem;padding:8px 13px}
     .portrait-plate{margin:-38px 12px 0;padding:14px 16px}
     .portrait-plate .name{font-size:1.02rem}
@@ -953,8 +994,6 @@
     .brand-name{font-size:.7rem}
     .brand-sub{font-size:.54rem}
     .menu-toggle{padding:9px 11px;gap:7px}
-    .hero-points b{font-size:1rem}
-    .hero-points div{font-size:.74rem}
   }
   .reveal{opacity:1;transform:none}
   .reveal.in{animation:revealIn .65s ease both}
@@ -1087,11 +1126,11 @@
           </div>
           <p class="countdown-msg" id="cdMessage"></p>
         </div>
-        <div class="hero-points">
-          <div><b data-count="20">20</b> Local government areas</div>
-          <div><b data-count="13">13</b> Manifesto chapters</div>
-          <div><b data-count="850">850</b> Students — ICT/CBT Centre, Azare</div>
-        </div>
+        <ul class="hero-points" aria-label="The Bauchi We Deserve at a glance">
+          <li><b data-count="20">20</b><span>Local government areas</span></li>
+          <li><b data-count="13">13</b><span>Manifesto chapters</span></li>
+          <li><b data-count="850">850</b><span>Students — ICT/CBT Centre, Azare</span></li>
+        </ul>
       </div>
 
       <div class="portrait">
