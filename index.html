@@ -160,6 +160,34 @@
   .hero-points{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
   .hero-points div{font-size:.9rem;color:var(--muted);font-weight:600}
   .hero-points b{display:block;font-size:1.35rem;color:var(--ink);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+  /* election day countdown */
+  .countdown{
+    position:relative;overflow:hidden;margin-top:30px;border-radius:22px;color:#fff;
+    background:radial-gradient(120% 130% at 88% 0%,#0d7a4b 0%,var(--green-deep) 58%,var(--green-ink) 100%);
+    box-shadow:var(--shadow);padding:22px 24px 24px;
+  }
+  .countdown::before{content:"";position:absolute;inset:0 0 auto 0;height:7px;background:linear-gradient(90deg,var(--green) 0 38%,#fff 38% 62%,var(--red) 62% 100%)}
+  .countdown-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+  .countdown-title{margin:0;font-weight:900;font-size:.82rem;letter-spacing:.2em;text-transform:uppercase;color:#ff8f96}
+  .countdown-date{margin:0;font-weight:800;font-size:1.02rem;color:#fff}
+  .countdown-date time{color:#7fd6a8}
+  .countdown-units{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  .countdown-unit{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.22);border-radius:16px;padding:14px 6px 11px;text-align:center}
+  .countdown-unit b{display:block;font-weight:900;font-size:clamp(1.7rem,4.6vw,2.5rem);line-height:1;font-variant-numeric:tabular-nums}
+  .countdown-unit span{display:block;margin-top:7px;font-size:.7rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#bfe3cf}
+  .countdown-unit.seconds b{color:#ff8f96}
+  .countdown-msg{display:none;margin:16px 0 0;font-weight:900;font-size:clamp(1.25rem,3vw,1.6rem);line-height:1.3;color:#fff}
+  .countdown-msg span{color:#7fd6a8}
+  .countdown.done .countdown-units{display:none}
+  .countdown.done .countdown-msg{display:block}
+  @media (max-width:480px){
+    .countdown{padding:18px 16px 18px;border-radius:18px}
+    .countdown-units{gap:7px}
+    .countdown-unit{padding:11px 2px 9px;border-radius:13px}
+    .countdown-unit b{font-size:1.45rem}
+    .countdown-unit span{font-size:.62rem;letter-spacing:.1em;margin-top:5px}
+    .countdown-date{font-size:.94rem}
+  }
   .portrait{position:relative;justify-self:center;width:min(480px,100%)}
   .portrait::before{content:"";position:absolute;inset:18px -18px -18px 18px;border-radius:260px 260px 28px 28px;background:var(--green);opacity:.16}
   .portrait-frame{position:relative;display:flex;justify-content:center;border-radius:260px 260px 28px 28px;overflow:hidden;box-shadow:var(--shadow);background:radial-gradient(120% 90% at 50% 22%,#0d7a4b 0%,var(--green-deep) 62%,var(--green-ink) 100%)}
@@ -922,6 +950,19 @@
         <div class="hero-ctas">
           <a class="btn btn-red" href="#manifesto">Read the Manifesto →</a>
           <a class="btn btn-ghost" href="https://adamu-suphi-movement-portal.onrender.com/manifesto.pdf" download="The-Bauchi-We-Deserve-Manifesto.pdf" target="_blank" rel="noopener">Download Manifesto (PDF)</a>
+        </div>
+        <div class="countdown" id="electionCountdown" role="timer" aria-label="Countdown to Election Day, Saturday 6 February 2027">
+          <div class="countdown-head">
+            <p class="countdown-title">Election Day Countdown</p>
+            <p class="countdown-date">Election Day — <time datetime="2027-02-06">Saturday, 6 February 2027</time></p>
+          </div>
+          <div class="countdown-units" aria-hidden="true">
+            <div class="countdown-unit"><b id="cdDays">—</b><span>Days</span></div>
+            <div class="countdown-unit"><b id="cdHours">—</b><span>Hours</span></div>
+            <div class="countdown-unit"><b id="cdMinutes">—</b><span>Minutes</span></div>
+            <div class="countdown-unit seconds"><b id="cdSeconds">—</b><span>Seconds</span></div>
+          </div>
+          <p class="countdown-msg" id="cdMessage"></p>
         </div>
         <div class="hero-points">
           <div><b data-count="20">20</b> Local government areas</div>
@@ -3125,6 +3166,42 @@
     });
   }
 
+
+  /* election day countdown — Saturday 6 February 2027, midnight WAT */
+  (function(){
+    var box = document.getElementById('electionCountdown');
+    if (!box) return;
+    var target = new Date('2027-02-06T00:00:00+01:00').getTime();
+    var dayAfter = target + 24 * 60 * 60 * 1000;
+    var el = {
+      d: document.getElementById('cdDays'),
+      h: document.getElementById('cdHours'),
+      m: document.getElementById('cdMinutes'),
+      s: document.getElementById('cdSeconds'),
+      msg: document.getElementById('cdMessage')
+    };
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+    function tick(){
+      var now = Date.now();
+      var diff = target - now;
+      if (diff <= 0) {
+        box.classList.add('done');
+        el.msg.innerHTML = now < dayAfter
+          ? 'Today is <span>Election Day</span> — go out and vote for The Bauchi We Deserve.'
+          : 'Election Day — <span>6 February 2027</span> — has arrived. Thank you, Bauchi.';
+        return false;
+      }
+      var totalSeconds = Math.floor(diff / 1000);
+      el.d.textContent = Math.floor(totalSeconds / 86400);
+      el.h.textContent = pad(Math.floor(totalSeconds % 86400 / 3600));
+      el.m.textContent = pad(Math.floor(totalSeconds % 3600 / 60));
+      el.s.textContent = pad(totalSeconds % 60);
+      return true;
+    }
+    if (tick()) {
+      var timer = setInterval(function(){ if (!tick()) clearInterval(timer); }, 1000);
+    }
+  })();
 
   /* scroll reveal */
   var revealEls = document.querySelectorAll('.reveal');
